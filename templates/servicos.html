@@ -8,25 +8,29 @@
         <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-600">Atuação Técnica Especializada</span>
         <h1 class="fonte-marca text-3xl sm:text-4xl text-slate-950 uppercase">Serviços</h1>
         <p class="text-sm text-slate-600">
-            Escolha abaixo entre <strong>Avaliação</strong> de imóveis ou <strong>Perícia</strong> técnica e envie os detalhes da sua solicitação.
+            Escolha abaixo entre <strong>Avaliação</strong>, <strong>Condomínio</strong> ou <strong>Bens</strong> e envie os detalhes da sua solicitação.
         </p>
     </div>
 
-    <!-- Abas: Avaliação / Perícia -->
+    <!-- Abas: Avaliação / Condomínio / Bens -->
     <div class="flex justify-center">
-        <div class="inline-flex bg-white p-1.5 rounded-2xl border border-gray-200 shadow-sm gap-2">
+        <div class="inline-flex flex-wrap justify-center bg-white p-1.5 rounded-2xl border border-gray-200 shadow-sm gap-2">
             <button type="button" id="aba-btn-avaliacao" onclick="trocarAbaServico('avaliacao')"
                 class="px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-slate-900 text-white shadow">
                 Avaliação
             </button>
-            <button type="button" id="aba-btn-pericia" onclick="trocarAbaServico('pericia')"
+            <button type="button" id="aba-btn-condominio" onclick="trocarAbaServico('condominio')"
                 class="px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200">
-                Perícia
+                Condomínio
+            </button>
+            <button type="button" id="aba-btn-bens" onclick="trocarAbaServico('bens')"
+                class="px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200">
+                Bens
             </button>
         </div>
     </div>
 
-    <!-- Conteúdo da Aba: AVALIAÇÃO -->
+    <!-- Conteúdo da Aba: AVALIAÇÃO (Padrão) -->
     <section id="conteudo-avaliacao" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-10 space-y-6">
         <div class="border-b border-gray-100 pb-5 space-y-2">
             <span class="text-[11px] font-bold uppercase tracking-widest text-amber-600">Precificação e Valor de Mercado</span>
@@ -39,7 +43,7 @@
             </p>
         </div>
 
-        <form id="form-servico-avaliacao" onsubmit="iniciarSolicitacaoServico(event, 'AVALIAÇÃO')" class="space-y-4">
+        <form id="form-servico-avaliacao" onsubmit="iniciarSolicitacaoServico(event, 'AVALIAÇÃO', 'av')" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-slate-900 mb-1">Tipo de Imóvel</label>
@@ -92,31 +96,40 @@
         </form>
     </section>
 
-    <!-- Conteúdo da Aba: PERÍCIA -->
-    <section id="conteudo-pericia" class="hidden bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-10 space-y-6">
-        <div class="border-b border-gray-100 pb-5 space-y-2">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-amber-600">Laudos e Assistência Técnica</span>
-            <h2 class="text-2xl font-extrabold text-slate-900">Perícia Imobiliária</h2>
+    <!-- Conteúdo da Aba: CONDOMÍNIO -->
+    <section id="conteudo-condominio" class="hidden bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-10 space-y-6">
+        <div class="border-b border-gray-100 pb-5 space-y-3">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-amber-600">GESTÃO FINANCEIRA E OPERACIONAL</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Administramos o seu condomínio</h2>
             <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-                A perícia imobiliária consiste na análise técnica imparcial e fundamentada de imóveis e direitos sobre eles para apoiar processos judiciais, extrajudiciais, inventários, partilhas, disputas contratuais, revisionais de aluguel e apuração de valores.
+                A administração condominial organiza as rotinas financeiras, operacionais e legais de empreendimentos residenciais e comerciais para garantir previsibilidade de caixa, conservação predial e boa convivência. Com mais de 13 anos de experiência prática no setor — incluindo atuações em Santo Amaro e na Cia. Bandeirantes —, atuamos com transparência e suporte próximo ao síndico e aos moradores.
             </p>
+            <div class="space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                <p class="font-semibold text-slate-900">O que está incluído na assessoria:</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Gestão financeira e orçamentária:</strong> Prestação de contas detalhada, controle de receitas e despesas, previsão orçamentária anual e cobrança ativa para redução da inadimplência.</li>
+                    <li><strong>Atendimento e mediação:</strong> Suporte diário e visitas periódicas ou emergenciais para acompanhar a rotina do prédio e solucionar demandas com agilidade.</li>
+                    <li><strong>Assessoria em assembleias (AGO e AGE):</strong> Condução das reuniões, orientação administrativa e redação rápida das atas para registro oficial das decisões.</li>
+                    <li><strong>Contratos, manutenção e implantação:</strong> Fiscalização de prestadores essenciais (elevadores, limpeza, segurança, jardinagem) e estruturação completa para novos empreendimentos desde a assembleia de instalação.</li>
+                </ul>
+            </div>
             <p class="text-sm text-slate-600 leading-relaxed">
-                Descreva o tipo de imóvel, a região e o contexto da sua necessidade para avaliarmos o atendimento.
+                Envie os dados básicos do condomínio (localização e número de unidades) para analisarmos o cenário atual e apresentarmos uma proposta de gestão.
             </p>
         </div>
 
-        <form id="form-servico-pericia" onsubmit="iniciarSolicitacaoServico(event, 'PERÍCIA')" class="space-y-4">
+        <form id="form-servico-condominio" onsubmit="iniciarSolicitacaoServico(event, 'CONDOMÍNIO', 'co')" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-slate-900 mb-1">Tipo de Imóvel</label>
-                    <input type="text" id="pe-tipo" required
-                        placeholder="Ex: Residencial, Comercial, Terreno, Galpão..."
+                    <label class="block text-sm font-medium text-slate-900 mb-1">Tipo / Porte do Condomínio</label>
+                    <input type="text" id="co-tipo" required
+                        placeholder="Ex: Condomínio Residencial, Comercial, Misto..."
                         class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-900 mb-1">Região</label>
-                    <input type="text" id="pe-bairro" required
-                        placeholder="Ex: São Paulo, Zona Leste, Grande SP..."
+                    <label class="block text-sm font-medium text-slate-900 mb-1">Localização / Região</label>
+                    <input type="text" id="co-bairro" required
+                        placeholder="Ex: Santo Amaro, Cia. Bandeirantes, Zona Leste..."
                         class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
             </div>
@@ -125,17 +138,17 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-slate-900 mb-1">Seu Nome</label>
-                    <input type="text" id="pe-nome" required placeholder="Nome completo"
+                    <input type="text" id="co-nome" required placeholder="Nome completo"
                         class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-900 mb-1">E-mail</label>
-                    <input type="email" id="pe-email" required placeholder="seu@email.com"
+                    <input type="email" id="co-email" required placeholder="seu@email.com"
                         class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-900 mb-1">Contato</label>
-                    <input type="tel" id="pe-whatsapp" required placeholder="11 91234-5678" maxlength="11"
+                    <input type="tel" id="co-whatsapp" required placeholder="11 91234-5678" maxlength="11"
                         oninput="this.value = this.value.replace(/\D/g, '')"
                         class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
@@ -143,16 +156,90 @@
             {% endif %}
 
             <div>
-                <label class="block text-sm font-medium text-slate-900 mb-1">Observações</label>
-                <textarea id="pe-obs" rows="3"
-                    placeholder="Ex: Contexto do caso, prazos, informações adicionais relevantes..."
+                <label class="block text-sm font-medium text-slate-900 mb-1">Dados do Condomínio e Observações</label>
+                <textarea id="co-obs" rows="3"
+                    placeholder="Ex: Número de unidades, torres, necessidades financeiras, assembleias ou implantação..."
                     class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
             </div>
 
             <div class="pt-2 text-center">
                 <button type="submit"
                     class="w-full sm:w-auto px-8 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm uppercase rounded-xl transition shadow-lg cursor-pointer">
-                    Solicitar análise de perícia
+                    Solicitar proposta de administração
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Conteúdo da Aba: BENS -->
+    <section id="conteudo-bens" class="hidden bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-10 space-y-6">
+        <div class="border-b border-gray-100 pb-5 space-y-3">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-amber-600">GESTÃO PATRIMONIAL E LOCAÇÃO</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Administramos o seu imóvel</h2>
+            <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+                A administração de bens cuida de toda a rotina burocrática, financeira e operacional da locação para proteger o seu patrimônio e garantir rentabilidade previsível. Com 11 anos de experiência prática na gestão de cerca de 50 unidades em bairros como Jardins, Paraíso, Bela Vista, Consolação, Pompeia, Morumbi e Santo Amaro, acompanhamos cada detalhe do contrato com transparência.
+            </p>
+            <div class="space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                <p class="font-semibold text-slate-900">O que está incluído na gestão:</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Controle financeiro e fiscal:</strong> Pagamento pontual de condomínio e IPTU, emissão de cobranças, aplicação de reajustes anuais e atualização de seguro-incêndio.</li>
+                    <li><strong>Manutenção e conservação:</strong> Coordenação de reparos e imprevistos com prestadores parceiros para manter o imóvel valorizado.</li>
+                    <li><strong>Prestação de contas:</strong> Repasse do aluguel em até 48 a 72 horas após a compensação, acompanhado de demonstrativo detalhado e comprovantes.</li>
+                </ul>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Envie a localização e as características do seu imóvel para conversarmos sobre o modelo de gestão ideal e as condições comerciais.
+            </p>
+        </div>
+
+        <form id="form-servico-bens" onsubmit="iniciarSolicitacaoServico(event, 'BENS', 'be')" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-900 mb-1">Tipo / Características do Imóvel</label>
+                    <input type="text" id="be-tipo" required
+                        placeholder="Ex: Apartamento, Casa, Conjunto Comercial..."
+                        class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-900 mb-1">Localização / Região</label>
+                    <input type="text" id="be-bairro" required
+                        placeholder="Ex: Jardins, Paraíso, Bela Vista, Consolação..."
+                        class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+            </div>
+
+            {% if not session.get('user_id') %}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-900 mb-1">Seu Nome</label>
+                    <input type="text" id="be-nome" required placeholder="Nome completo"
+                        class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-900 mb-1">E-mail</label>
+                    <input type="email" id="be-email" required placeholder="seu@email.com"
+                        class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-900 mb-1">Contato</label>
+                    <input type="tel" id="be-whatsapp" required placeholder="11 91234-5678" maxlength="11"
+                        oninput="this.value = this.value.replace(/\D/g, '')"
+                        class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+            </div>
+            {% endif %}
+
+            <div>
+                <label class="block text-sm font-medium text-slate-900 mb-1">Características e Observações</label>
+                <textarea id="be-obs" rows="3"
+                    placeholder="Ex: Situação atual de locação, quantidade de imóveis, metragem, observações gerais..."
+                    class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+            </div>
+
+            <div class="pt-2 text-center">
+                <button type="submit"
+                    class="w-full sm:w-auto px-8 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm uppercase rounded-xl transition shadow-lg cursor-pointer">
+                    Solicitar gestão de bens
                 </button>
             </div>
         </form>
@@ -194,31 +281,25 @@
     let payloadServicoPendente = null;
 
     function trocarAbaServico(aba) {
-        const secAv = document.getElementById('conteudo-avaliacao');
-        const secPe = document.getElementById('conteudo-pericia');
-        const btnAv = document.getElementById('aba-btn-avaliacao');
-        const btnPe = document.getElementById('aba-btn-pericia');
-
+        const abas = ['avaliacao', 'condominio', 'bens'];
         const ativa = 'px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-slate-900 text-white shadow';
         const inativa = 'px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200';
 
-        if (aba === 'pericia') {
-            secAv.classList.add('hidden');
-            secPe.classList.remove('hidden');
-            btnPe.className = ativa;
-            btnAv.className = inativa;
-        } else {
-            secPe.classList.add('hidden');
-            secAv.classList.remove('hidden');
-            btnAv.className = ativa;
-            btnPe.className = inativa;
-        }
+        abas.forEach((nome) => {
+            const secao = document.getElementById(`conteudo-${nome}`);
+            const botao = document.getElementById(`aba-btn-${nome}`);
+            if (nome === aba) {
+                secao.classList.remove('hidden');
+                botao.className = ativa;
+            } else {
+                secao.classList.add('hidden');
+                botao.className = inativa;
+            }
+        });
     }
 
-    async function iniciarSolicitacaoServico(event, categoria) {
+    async function iniciarSolicitacaoServico(event, categoria, prefixo) {
         event.preventDefault();
-        const isPericia = categoria === 'PERÍCIA';
-        const prefixo = isPericia ? 'pe' : 'av';
 
         const tipoBruto = document.getElementById(`${prefixo}-tipo`).value.trim();
         const bairro = document.getElementById(`${prefixo}-bairro`).value.trim();

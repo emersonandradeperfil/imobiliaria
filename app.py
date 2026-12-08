@@ -494,6 +494,10 @@ def imovel_detalhe(slug):
             endereco_privado = db.imoveis_enderecos.find_one({"imovel_id": imovel["_id"]})
         else:
             session.clear()
+            uid = None
+
+    if not endereco_privado and imovel.get("destaque"):
+        endereco_privado = db.imoveis_enderecos.find_one({"imovel_id": imovel["_id"]})
         
     return render_template(
         'imovel_detalhe.html', 
@@ -515,14 +519,15 @@ def imovel_galeria(slug):
         flash("Este imóvel não está disponível no momento.", "warning")
         return redirect(url_for('index'))
 
-    if 'user_id' not in session:
-        flash('Faça login ou libere seu acesso na página do imóvel para ver a galeria completa.', 'warning')
-        return redirect(url_for('imovel_detalhe', slug=slug))
-
     uid = oid_seguro(session.get('user_id'))
-    user_check = db.users.find_one({"_id": uid, "ativo": {"$ne": False}}) if uid else None
-    if not user_check:
-        session.clear()
+    if uid:
+        user_check = db.users.find_one({"_id": uid, "ativo": {"$ne": False}})
+        if not user_check:
+            session.clear()
+            uid = None
+
+    if not uid and not imovel.get("destaque"):
+        flash('Faça login ou libere seu acesso na página do imóvel para ver a galeria completa.', 'warning')
         return redirect(url_for('imovel_detalhe', slug=slug))
 
     aba_inicial = request.args.get('aba', 'fotos')
