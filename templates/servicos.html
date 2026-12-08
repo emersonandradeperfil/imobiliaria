@@ -14,17 +14,17 @@
 
     <!-- Abas: Avaliação / Condomínio / Bens -->
     <div class="flex justify-center">
-        <div class="inline-flex flex-wrap justify-center bg-white p-1.5 rounded-2xl border border-gray-200 shadow-sm gap-2">
+        <div class="inline-flex flex-nowrap items-center justify-center max-w-full bg-white p-1 sm:p-1.5 rounded-2xl border border-gray-200 shadow-sm gap-1 sm:gap-2">
             <button type="button" id="aba-btn-avaliacao" onclick="trocarAbaServico('avaliacao')"
-                class="px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-slate-900 text-white shadow">
+                class="px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider whitespace-nowrap transition cursor-pointer bg-slate-900 text-white shadow">
                 Avaliação
             </button>
             <button type="button" id="aba-btn-condominio" onclick="trocarAbaServico('condominio')"
-                class="px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200">
+                class="px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider whitespace-nowrap transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200">
                 Condomínio
             </button>
             <button type="button" id="aba-btn-bens" onclick="trocarAbaServico('bens')"
-                class="px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200">
+                class="px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider whitespace-nowrap transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200">
                 Bens
             </button>
         </div>
@@ -282,8 +282,8 @@
 
     function trocarAbaServico(aba) {
         const abas = ['avaliacao', 'condominio', 'bens'];
-        const ativa = 'px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-slate-900 text-white shadow';
-        const inativa = 'px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200';
+        const ativa = 'px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider whitespace-nowrap transition cursor-pointer bg-slate-900 text-white shadow';
+        const inativa = 'px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider whitespace-nowrap transition cursor-pointer bg-gray-100 text-slate-700 hover:bg-gray-200';
 
         abas.forEach((nome) => {
             const secao = document.getElementById(`conteudo-${nome}`);
