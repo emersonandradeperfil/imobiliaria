@@ -200,8 +200,10 @@
                 </div>
             </div>
 
-            <!-- BLOCO DE LOCALIZAÇÃO E AGENDAMENTO / LOGIN -->
-            {% if session.get('user_id') or imovel.destaque %}
+            <!-- BLOCO CONDICIONAL DE SESSÃO -->
+            {% if session.get('user_id') %}
+
+            <!-- SEÇÃO PROTEGIDA: Endereço, Andar e Agendamento -->
             <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-xl space-y-6">
                 <div>
                     {% if endereco_privado %}
@@ -244,7 +246,6 @@
                     {% endif %}
                 </div>
 
-                {% if session.get('user_id') %}
                 <hr class="border-slate-800">
 
                 <div>
@@ -298,35 +299,18 @@
                         </div>
                     </form>
                 </div>
-                {% else %}
-                <hr class="border-slate-800">
-
-                <div class="text-center space-y-3">
-                    <h4 class="fonte-marca text-lg uppercase text-white tracking-wide">Quer Agendar uma Visita?</h4>
-                    <p class="text-xs text-gray-300 max-w-md mx-auto">Entre ou preencha seu contato rapidamente para agendar uma visita presencial a este imóvel.</p>
-                    <div class="flex flex-wrap justify-center gap-3 pt-1">
-                        <button type="button" onclick="abrirModalLead()"
-                            class="bg-amber-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-xs hover:bg-amber-500 transition shadow cursor-pointer">
-                            Preencher Dados
-                        </button>
-
-                        <a href="{{ url_for('login', next=request.path) }}"
-                            class="bg-amber-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-xs hover:bg-amber-500 transition shadow">
-                            Fazer Login
-                        </a>
-                    </div>
-                </div>
-                {% endif %}
             </div>
-            {% endif %}
 
-            {% if not session.get('user_id') %}
-            {% if not imovel.destaque %}
+            {% else %}
             <!-- Caixa de convite para visitantes não logados -->
             <div class="bg-slate-900 text-white border border-slate-800 p-8 rounded-2xl shadow-lg text-center space-y-4">
                 <span class="text-3xl">🔒</span>
                 
+                {% if imovel.destaque %}
+                <h3 class="text-sm text-gray-300 max-w-lg mx-auto">Entre ou preencha seu contato para ter acesso à localização e agendar uma visita.</h3>
+                {% else %}
                 <h3 class="text-sm text-gray-300 max-w-lg mx-auto">Entre ou preencha seu contato para ter acesso às fotos, vídeos e à localização dos imóveis.</h3>
+                {% endif %}
                 
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
                     <button type="button" onclick="abrirModalLead()"
@@ -340,7 +324,6 @@
                     </a>
                 </div>
             </div>
-            {% endif %}
 
             <!-- MODAL DE CAPTURA DE LEAD (Passo 1) - TELA INTEIRA SEM VAZADO NO TOPO -->
             <div id="modal-lead" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">

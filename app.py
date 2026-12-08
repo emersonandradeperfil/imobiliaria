@@ -494,10 +494,6 @@ def imovel_detalhe(slug):
             endereco_privado = db.imoveis_enderecos.find_one({"imovel_id": imovel["_id"]})
         else:
             session.clear()
-            uid = None
-
-    if not endereco_privado and imovel.get("destaque"):
-        endereco_privado = db.imoveis_enderecos.find_one({"imovel_id": imovel["_id"]})
         
     return render_template(
         'imovel_detalhe.html', 
