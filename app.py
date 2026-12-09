@@ -112,19 +112,22 @@ def enviar_email_mailgun(para_email, assunto, corpo_texto):
     api_key = os.getenv('MAILGUN_API_KEY')
     domain = os.getenv('MAILGUN_DOMAIN')
     if not api_key or not domain or not para_email:
+        print("Mailgun ausente:", {"has_key": bool(api_key), "domain": domain, "para": para_email})
         return False
     try:
         resp = requests.post(
             f"https://api.mailgun.net/v3/{domain}/messages",
             auth=("api", api_key),
             data={
-                "from": f"Teca Borges Imóveis <postmaster@{domain}>",
+                "from": f"Teca Borges Imóveis <nao-responda@{domain}>",
                 "to": [para_email],
                 "subject": assunto,
                 "text": corpo_texto
             },
             timeout=5
         )
+        if not (200 <= resp.status_code < 300):
+            print(f"Mailgun erro {resp.status_code}: {resp.text}")
         return 200 <= resp.status_code < 300
     except Exception as e:
         print(f"Erro ao enviar e-mail via Mailgun: {e}")
@@ -589,7 +592,7 @@ def enviar_otp_imovel():
         return jsonify({"status": "error", "message": "Este e-mail já está cadastrado no sistema. Faça login para continuar."}), 400
         
     codigo = _salvar_otp(email, "imovel", {"nome": nome, "whatsapp": whatsapp, "imovel_id": imoid})
-    enviar_email_mailgun(
+    enviado = enviar_email_mailgun(
         email,
         "Teca Borges - Código de verificação para ver imóvel",
         f"""Olá {nome}!
@@ -600,6 +603,8 @@ Sua senha provisória de acesso é: 123456
 
 Você pode alterá-la a qualquer momento acessando o seu painel de perfil no site."""
     )
+    if not enviado:
+        return jsonify({"status": "error", "message": "Não foi possível enviar o e-mail de verificação. Confira o MAILGUN_DOMAIN e a MAILGUN_API_KEY."}), 500
     return jsonify({"status": "success"})
 
 @app.route('/api/verificar-otp-e-liberar-imovel', methods=['POST'])
@@ -710,12 +715,14 @@ def enviar_otp_busca():
         return jsonify({"status": "error", "message": "Este e-mail já está cadastrado no sistema. Faça login para continuar."}), 400
         
     codigo = _salvar_otp(email, "busca")
-    enviar_email_mailgun(
+    enviado = enviar_email_mailgun(
         email,
         "Teca Borges - Código de verificação para sua busca",
         f"""Olá!
 Seu código de verificação para busca personalizada é: {codigo} (válido por {EXPIRACAO_OTP_MINUTOS} minutos)."""
     )
+    if not enviado:
+        return jsonify({"status": "error", "message": "Não foi possível enviar o e-mail de verificação. Confira o MAILGUN_DOMAIN e a MAILGUN_API_KEY."}), 500
     return jsonify({"status": "success"})
 
 @app.route('/api/verificar-otp-e-salvar-busca', methods=['POST'])
@@ -782,13 +789,15 @@ def enviar_otp_cadastro():
         "telefone": sanitizar_texto(dados.get('telefone')),
         "origem_canal": sanitizar_texto(dados.get('origem_canal')) or "Não informado"
     })
-    enviar_email_mailgun(
+    enviado = enviar_email_mailgun(
         email,
         "Teca Borges - Confirmação de Cadastro",
         f"""Olá!
 
 Seu código de verificação é: {codigo} (válido por {EXPIRACAO_OTP_MINUTOS} minutos)."""
     )
+    if not enviado:
+        return jsonify({"status": "error", "message": "Não foi possível enviar o e-mail de verificação. Confira o MAILGUN_DOMAIN e a MAILGUN_API_KEY."}), 500
     return jsonify({"status": "success"})
 
 @app.route('/api/verificar-otp-e-cadastrar', methods=['POST'])
@@ -796,6 +805,8 @@ def verificar_otp_e_cadastrar():
     dados = request.json or {}
     email = sanitizar_texto(dados.get('email'))
     codigo_informado = dados.get('codigo')
+    fav_imovel_oid = oid_seguro(dados.get('fav_imovel'))
+    next_url = _url_retorno_segura(dados.get('next'))
     
     registro, erro = _validar_otp(email, "cadastro", codigo_informado)
     if erro:
@@ -808,8 +819,9 @@ def verificar_otp_e_cadastrar():
     origem_canal = sanitizar_texto(registro.get("origem_canal")) or "Não informado"
     
     senha_hash = bcrypt.hashpw(senha.encode('utf-8'), bcrypt.gensalt())
+    favoritos_iniciais = [fav_imovel_oid] if fav_imovel_oid else []
     
-    db.users.insert_one({
+    res_user = db.users.insert_one({
         "nome": nome,
         "email": email,
         "senha_hash": senha_hash,
@@ -817,12 +829,24 @@ def verificar_otp_e_cadastrar():
         "origem_canal": origem_canal,
         "papel": "cliente",
         "ativo": True,
-        "favoritos": [],
+        "favoritos": favoritos_iniciais,
         "criado_em": datetime.now(BR_TZ)
     })
     
     db.otps.delete_one({"_id": registro["_id"]})
-    return jsonify({"status": "success"})
+
+    session['user_id'] = str(res_user.inserted_id)
+    session['user_nome'] = nome
+    session['papel'] = "cliente"
+
+    if fav_imovel_oid:
+        destino = url_for('meus_favoritos')
+    elif next_url:
+        destino = next_url
+    else:
+        destino = url_for('index')
+
+    return jsonify({"status": "success", "redirect_url": destino})
 
 def _url_retorno_segura(destino):
     if not destino or not isinstance(destino, str):
@@ -936,6 +960,74 @@ def logout():
     session.clear()
     return redirect(url_for('index'))
 
+def _enviar_email_confirmacao_visita(db, agendamento_doc):
+    if not agendamento_doc:
+        return False
+
+    cliente_id = agendamento_doc.get("cliente_id")
+    imovel_id = agendamento_doc.get("imovel_id")
+    data_hora = agendamento_doc.get("data_hora")
+
+    cliente = db.users.find_one({"_id": cliente_id}) if cliente_id else None
+    imovel = db.imoveis.find_one({"_id": imovel_id}) if imovel_id else None
+    if not cliente or not cliente.get("email") or not imovel:
+        return False
+
+    endereco = db.imoveis_enderecos.find_one({"imovel_id": imovel_id}) or {}
+    local_pub = imovel.get("local_publico") or {}
+
+    logradouro = html.unescape(str(endereco.get("logradouro") or "").strip())
+    numero = html.unescape(str(endereco.get("numero") or "").strip())
+    complemento = html.unescape(str(endereco.get("complemento") or "").strip())
+    bairro = html.unescape(str(local_pub.get("bairro") or "").strip())
+    cidade = html.unescape(str(local_pub.get("cidade") or "São Paulo").strip())
+    estado = html.unescape(str(local_pub.get("estado") or "SP").strip())
+    cep = html.unescape(str(endereco.get("cep") or "").strip())
+
+    partes_rua = []
+    if logradouro:
+        partes_rua.append(f"{logradouro}, nº {numero}" if numero else logradouro)
+    if complemento:
+        partes_rua.append(complemento)
+    if bairro:
+        partes_rua.append(bairro)
+    partes_rua.append(f"{cidade} - {estado}")
+    if cep:
+        partes_rua.append(f"CEP: {cep}")
+
+    endereco_completo = " | ".join(partes_rua) if partes_rua else "Endereço completo será informado pelo corretor."
+
+    if isinstance(data_hora, datetime):
+        data_str = data_hora.strftime("%d/%m/%Y")
+        hora_str = data_hora.strftime("%H:%M")
+    else:
+        data_str = str(data_hora or "")
+        hora_str = ""
+
+    codigo_imovel = imovel.get("codigo", "")
+    titulo_imovel = html.unescape(str(imovel.get("titulo") or "Imóvel"))
+    nome_cliente = html.unescape(str(cliente.get("nome") or "Cliente"))
+
+    corpo = f"""Olá, {nome_cliente}!
+
+Sua visita foi CONFIRMADA pela equipe Teca Borges Imóveis. Confira os detalhes abaixo:
+
+Imóvel: {titulo_imovel} (Código: {codigo_imovel})
+Data: {data_str}
+Horário: {hora_str}
+Endereço completo: {endereco_completo}
+
+Em caso de imprevistos ou necessidade de reagendamento, entre em contato conosco respondendo para contato@tecaborges.com.br ou pelo nosso WhatsApp.
+
+Atenciosamente,
+Equipe Teca Borges Imóveis"""
+
+    return enviar_email_mailgun(
+        cliente["email"],
+        f"Teca Borges - Visita Confirmada ({codigo_imovel})",
+        corpo
+    )
+
 # --- ROTAS DE FAVORITOS E CLIENTE ---
 
 @app.route('/imovel/favoritar/<imoid>', methods=['POST'])
@@ -973,7 +1065,7 @@ def enviar_otp_favorito():
         return jsonify({"status": "error", "message": "Este e-mail já está cadastrado no sistema. Faça login para continuar."}), 400
         
     codigo = _salvar_otp(email, "favorito", {"nome": nome, "telefone": telefone, "imovel_id": imovel_id})
-    enviar_email_mailgun(
+    enviado = enviar_email_mailgun(
         email,
         "Teca Borges - Código de verificação para favoritar imóvel",
         f"""Olá {nome}!
@@ -984,6 +1076,8 @@ Sua senha provisória de acesso é: 123456
 
 Você pode alterá-la a qualquer momento acessando o seu painel de perfil no site."""
     )
+    if not enviado:
+        return jsonify({"status": "error", "message": "Não foi possível enviar o e-mail de verificação. Confira o MAILGUN_DOMAIN e a MAILGUN_API_KEY."}), 500
     return jsonify({"status": "success"})
 
 @app.route('/api/verificar-otp-e-salvar-favorito', methods=['POST'])
@@ -2003,12 +2097,16 @@ def alterar_status_agendamento_corretor(ag_id, novo_status):
     if papel != 'admin':
         query["corretor_responsavel_id"] = corretor_id
 
+    status_limpo = sanitizar_texto(novo_status).lower()
     resultado = db.agendamentos.update_one(
         query,
-        {"$set": {"status": sanitizar_texto(novo_status), "atualizado_em": datetime.now(BR_TZ)}}
+        {"$set": {"status": status_limpo, "atualizado_em": datetime.now(BR_TZ)}}
     )
     
     if resultado.modified_count > 0:
+        if status_limpo == "confirmado":
+            ag_atualizado = db.agendamentos.find_one({"_id": aid})
+            _enviar_email_confirmacao_visita(db, ag_atualizado)
         flash('Status do agendamento atualizado com sucesso!', 'success')
     else:
         flash('Ação não permitida ou agendamento não encontrado.', 'danger')

@@ -59,23 +59,23 @@
         <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-lg hover:bg-amber-400 hover:text-slate-800 transition text-sm cursor-pointer">Entrar</button>
     </form>
 
-    <!-- FORMULÁRIO DE CADASTRO DE CLIENTE -->
-    <form id="form-cadastro" method="POST" action="{{ url_for('cadastrar_cliente', next=next, fav_imovel=fav_imovel) }}" onsubmit="prepararEnvioCadastro(event)" class="space-y-4 hidden">
+    <!-- FORMULÁRIO DE CADASTRO DE CLIENTE (COM VERIFICAÇÃO OTP POR E-MAIL) -->
+    <form id="form-cadastro" action="javascript:void(0);" method="POST" onsubmit="iniciarCadastroOtpLogin(event)" class="space-y-4 hidden">
         {% if next %}
-        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" id="cad-next" name="next" value="{{ next }}">
         {% endif %}
         {% if fav_imovel %}
-        <input type="hidden" name="fav_imovel" value="{{ fav_imovel }}">
+        <input type="hidden" id="cad-fav-imovel" name="fav_imovel" value="{{ fav_imovel }}">
         {% endif %}
 
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
-            <input type="text" name="nome" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm" placeholder="Seu nome completo">
+            <input type="text" id="tab-cad-nome" name="nome" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm" placeholder="Seu nome completo">
         </div>
 
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-            <input type="email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm" placeholder="seu@email.com">
+            <input type="email" id="tab-cad-email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm" placeholder="seu@email.com">
         </div>
 
         <div>
@@ -86,7 +86,6 @@
                 title="Digite DDD (2 dígitos) + número (9 dígitos), apenas números. Ex: 11 912345678"
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm"
                 placeholder="DDD + Telefone">
-            <!-- <p class="text-[11px] text-gray-500 mt-1">Apenas números: 2 dígitos do DDD + 9 dígitos do celular.</p> -->
         </div>
 
         <div>
@@ -127,8 +126,27 @@
             <p id="caps-tab-cad" class="hidden text-xs font-semibold text-amber-700 mt-1">⚠️ Caps Lock ativado</p>
         </div>
         
-        <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-lg hover:bg-amber-400 hover:text-slate-800 transition text-sm cursor-pointer">Criar Minha Conta</button>
+        <button type="submit" id="btn-enviar-otp-login" class="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-lg hover:bg-amber-400 hover:text-slate-800 transition text-sm cursor-pointer">Avançar e Validar E-mail</button>
     </form>
+</div>
+
+<!-- MODAL DE VERIFICAÇÃO OTP PARA CADASTRO -->
+<div id="modal-otp-cadastro-login" class="fixed inset-0 bg-slate-950/70 hidden flex items-center justify-center z-50 px-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-slate-900 relative">
+        <button type="button" onclick="fecharModalOtpCadastroLogin()" class="absolute top-3 right-4 text-gray-400 hover:text-slate-800 text-xl font-bold cursor-pointer">×</button>
+        <div class="text-center">
+            <span class="text-3xl">✉️</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1">Confirme seu E-mail</h3>
+            <p class="text-xs text-gray-500 mt-1">Enviamos um código de 4 dígitos para <span id="span-email-cad-login" class="font-bold text-slate-800"></span>.</p>
+        </div>
+        <form onsubmit="confirmarOtpCadastroLogin(event)" class="space-y-3">
+            <input type="text" id="input-codigo-otp-login" required placeholder="Ex: 1234" maxlength="6" inputmode="numeric"
+                class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-center text-xl font-bold tracking-widest text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <button type="submit" id="btn-confirmar-otp-login" class="w-full bg-slate-900 hover:bg-amber-400 hover:text-slate-950 text-white font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">
+                Confirmar Código e Criar Conta
+            </button>
+        </form>
+    </div>
 </div>
 
 <!-- MODAL SIMPLES PARA PEDIR O E-MAIL DO ESQUECI A SENHA -->
@@ -195,21 +213,91 @@ function toggleOrigemCadastroDetalhe(selectEl) {
     }
 }
 
-function prepararEnvioCadastro(event) {
+async function iniciarCadastroOtpLogin(event) {
+    event.preventDefault();
     const telInput = document.getElementById('cad-telefone-ddd');
-    if (!telInput) return;
+    const apenasNumeros = telInput ? telInput.value.replace(/\D/g, '').slice(0, 11) : '';
 
-    const apenasNumeros = telInput.value.replace(/\D/g, '').slice(0, 11);
-    telInput.value = apenasNumeros;
-
-    if (apenasNumeros.length !== 11) {
-        event.preventDefault();
+    if (telInput && apenasNumeros.length !== 11) {
         formatarTelefoneDDD9(telInput);
         telInput.setCustomValidity('Informe exatamente 11 números: DDD (2 dígitos) + celular (9 dígitos).');
         telInput.reportValidity();
         return;
     }
-    telInput.setCustomValidity('');
+    if (telInput) telInput.setCustomValidity('');
+
+    const nome = (document.getElementById('tab-cad-nome')?.value || '').trim();
+    const email = (document.getElementById('tab-cad-email')?.value || '').trim();
+    const senha = document.getElementById('tab-cad-senha')?.value || '';
+    const baseOrigem = (document.getElementById('cad-origem-select')?.value || '').trim();
+    const detOrigem = (document.getElementById('input-origem-cadastro-detalhe')?.value || '').trim();
+    const origem_canal = !baseOrigem ? 'Não informado' : (detOrigem ? `${baseOrigem} (${detOrigem})` : baseOrigem);
+
+    const btn = document.getElementById('btn-enviar-otp-login');
+    const textoOriginal = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando código...'; }
+
+    try {
+        const response = await fetch('/api/enviar-otp-cadastro', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nome, email, senha, telefone: apenasNumeros, origem_canal })
+        });
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            document.getElementById('span-email-cad-login').textContent = email;
+            document.getElementById('input-codigo-otp-login').value = '';
+            document.getElementById('modal-otp-cadastro-login').classList.remove('hidden');
+        } else if (data.message && data.message.includes('já está cadastrado')) {
+            alert('Este e-mail já possui uma conta cadastrada! Faça login ou use "Esqueci a senha".');
+            switchTab('login');
+        } else {
+            alert(data.message || 'Erro ao enviar código de verificação.');
+        }
+    } catch (err) {
+        console.error('Erro ao enviar OTP:', err);
+        alert('Erro de conexão ao enviar o código.');
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = textoOriginal; }
+    }
+}
+
+function fecharModalOtpCadastroLogin() {
+    document.getElementById('modal-otp-cadastro-login').classList.add('hidden');
+}
+
+async function confirmarOtpCadastroLogin(event) {
+    event.preventDefault();
+    const email = document.getElementById('span-email-cad-login').textContent.trim();
+    const codigo = (document.getElementById('input-codigo-otp-login')?.value || '').trim();
+    const params = new URLSearchParams(window.location.search);
+    const favImovel = (document.getElementById('cad-fav-imovel')?.value || params.get('fav_imovel') || '').trim();
+    const nextUrl = (document.getElementById('cad-next')?.value || params.get('next') || '').trim();
+
+    const btn = document.getElementById('btn-confirmar-otp-login');
+    const textoOriginal = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Validando...'; }
+
+    try {
+        const response = await fetch('/api/verificar-otp-e-cadastrar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, codigo, fav_imovel: favImovel, next: nextUrl })
+        });
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            window.location.href = data.redirect_url || "{{ url_for('index') }}";
+        } else {
+            alert(data.message || 'Código incorreto ou expirado.');
+        }
+    } catch (err) {
+        console.error('Erro ao validar OTP:', err);
+        alert('Erro ao validar o código.');
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = textoOriginal; }
+    }
 }
 
 function abrirModalRecuperacao(event) {

@@ -8,7 +8,7 @@
     </div>
 
     <!-- Formulário de Cadastro Inicial -->
-    <form id="form-cadastro" onsubmit="iniciarCadastroOtp(event)" class="space-y-4">
+    <form id="form-cadastro" action="javascript:void(0);" method="post" onsubmit="iniciarCadastroOtp(event)" class="space-y-4">
         <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nome Completo</label>
             <input type="text" id="cad-nome" required placeholder="Seu nome"
@@ -179,8 +179,10 @@
             let data = await response.json();
 
             if (data.status === 'success') {
+                const params = new URLSearchParams(window.location.search);
+                const favImovel = params.get('fav_imovel');
                 alert('Cadastro realizado com sucesso! Faça login para continuar.');
-                window.location.href = "{{ url_for('login') }}";
+                window.location.href = favImovel ? `{{ url_for('login') }}?fav_imovel=${encodeURIComponent(favImovel)}` : "{{ url_for('login') }}";
             } else {
                 alert(data.message || 'Código incorreto!');
             }
