@@ -31,7 +31,7 @@
     </script>
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system', BlinkMacSystemFont, sans-serif;
             font-variant-numeric: tabular-nums;
         }
 
@@ -149,12 +149,12 @@
 
     </div>
 
-    <!-- Fundo Escuro e Gaveta Lateral (Direita para Esquerda - Mobile) -->
+    <!-- Fundo Escuro e Gaveta Lateral (Direita para Esquerda - Mobile - z-[60] e z-[70] para sobrepor tudo, inclusive o WhatsApp) -->
     <div id="backdrop-menu-mobile" onclick="fecharMenuMobile()"
-        class="md:hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+        class="md:hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-[60] hidden transition-opacity"></div>
 
     <aside id="menu-mobile" aria-label="Menu de navegação"
-        class="md:hidden fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-slate-950 text-white border-l border-slate-800 shadow-2xl z-50 translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-6 overflow-y-auto">
+        class="md:hidden fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-slate-950 text-white border-l border-slate-800 shadow-2xl z-[70] translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-6 overflow-y-auto">
 
         <div class="space-y-6">
             <div class="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -239,14 +239,39 @@
             {% endif %}
         </div>
 
-        {% if session.get('user_id') %}
-        <div class="pt-6 mt-6 border-t border-slate-800">
+        <!-- Rodapé da Gaveta Mobile (Redes Sociais + Sair) -->
+        <div class="pt-6 mt-6 border-t border-slate-800 space-y-4">
+            <div class="flex items-center justify-between px-2">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Redes Sociais</span>
+                <div class="flex items-center gap-2.5">
+                    <a href="https://www.instagram.com/tecaborgesimoveis" target="_blank" rel="noopener noreferrer"
+                        onclick="fecharMenuMobile()" aria-label="Instagram Teca Borges"
+                        title="Instagram @tecaborgesimoveis"
+                        class="w-9 h-9 rounded-lg border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-amber-400 hover:border-amber-400 flex items-center justify-center transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                        </svg>
+                    </a>
+                    <a href="https://www.linkedin.com/in/teca-borges-35875b455" target="_blank" rel="noopener noreferrer"
+                        onclick="fecharMenuMobile()" aria-label="LinkedIn Teca Borges" title="LinkedIn Teca Borges"
+                        class="w-9 h-9 rounded-lg border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-amber-400 hover:border-amber-400 flex items-center justify-center transition">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path
+                                d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            {% if session.get('user_id') %}
             <a href="{{ url_for('logout') }}"
                 class="block w-full text-center px-4 py-2.5 rounded-lg font-bold text-xs bg-red-950/60 text-amber-400 hover:bg-red-900/60 hover:text-white transition">
                 Sair da Conta
             </a>
+            {% endif %}
         </div>
-        {% endif %}
     </aside>
 
     <!-- Conteúdo Principal -->
@@ -257,7 +282,7 @@
     <!-- Botão Flutuante do WhatsApp (24h) -->
     <a href="https://wa.me/5511993999997?text=Olá,%20vim%20pelo%20site%20e%20gostaria%20de%20atendimento."
         target="_blank" title="Fale conosco no WhatsApp 24h"
-        class="fixed bottom-6 right-6 z-50 bg-green-500 hover:bg-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition transform hover:scale-110 cursor-pointer">
+        class="fixed bottom-6 right-6 z-40 bg-green-500 hover:bg-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition transform hover:scale-110 cursor-pointer">
         <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24">
             <path
                 d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
@@ -276,55 +301,81 @@
                 </a>
             </div>
 
-            <!-- 2. Contatos (WhatsApp e E-mail) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 2. Contatos (Tudo em uma única linha no Desktop, empilhado no Mobile) -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
 
-                <!-- WhatsApp -->
-<div class="flex flex-wrap items-center gap-6">
-    <a href="https://wa.me/5511993999997?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20atendimento."
-        target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 group w-fit">
-        <div class="text-white group-hover:text-amber-400 transition">
-            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                <path
-                    d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-            </svg>
-        </div>
-        <div>
-            <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">WhatsApp</span>
-            <span class="block text-sm font-bold tracking-wide text-white group-hover:text-amber-400 transition">(11)
-                99399-9997</span>
-        </div>
-    </a>
+                <!-- WhatsApp 1 -->
+                <a href="https://wa.me/5511993999997?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20atendimento."
+                    target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 group w-fit shrink-0">
+                    <div class="text-white group-hover:text-amber-400 transition">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                            <path
+                                d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">WhatsApp</span>
+                        <span class="block text-sm font-bold tracking-wide text-white group-hover:text-amber-400 transition">(11) 99399-9997</span>
+                    </div>
+                </a>
 
-    <a href="https://wa.me/5511983259909?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20atendimento."
-        target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 group w-fit">
-        <div class="text-white group-hover:text-amber-400 transition">
-            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                <path
-                    d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-            </svg>
-        </div>
-        <div>
-            <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">WhatsApp</span>
-            <span class="block text-sm font-bold tracking-wide text-white group-hover:text-amber-400 transition">(11)
-                98325-9909</span>
-        </div>
-    </a>
-</div>
+                <!-- WhatsApp 2 -->
+                <a href="https://wa.me/5511983259909?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20atendimento."
+                    target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 group w-fit shrink-0">
+                    <div class="text-white group-hover:text-amber-400 transition">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                            <path
+                                d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">WhatsApp</span>
+                        <span class="block text-sm font-bold tracking-wide text-white group-hover:text-amber-400 transition">(11) 98325-9909</span>
+                    </div>
+                </a>
 
                 <!-- E-mail -->
-                <a href="mailto:contato@tecaborges.com.br" class="flex items-center gap-3.5 group w-fit">
+                <a href="mailto:contato@tecaborges.com.br" class="flex items-center gap-3 group w-fit shrink-0">
                     <div class="text-white group-hover:text-amber-400 transition">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                         </svg>
                     </div>
                     <div>
-                        <span
-                            class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">E-mail</span>
-                        <span
-                            class="block text-sm font-bold uppercase tracking-wide text-white group-hover:text-amber-400 transition">contato@tecaborges.com.br</span>
+                        <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">E-mail</span>
+                        <span class="block text-sm font-bold tracking-wide text-white group-hover:text-amber-400 transition">contato@tecaborges.com.br</span>
+                    </div>
+                </a>
+
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/tecaborgesimoveis" target="_blank" rel="noopener noreferrer"
+                    class="flex items-center gap-3 group w-fit shrink-0">
+                    <div class="text-white group-hover:text-amber-400 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">Instagram</span>
+                        <span class="block text-sm font-bold tracking-wide text-white group-hover:text-amber-400 transition">@tecaborgesimoveis</span>
+                    </div>
+                </a>
+
+                <!-- LinkedIn -->
+                <a href="https://www.linkedin.com/in/teca-borges-35875b455" target="_blank" rel="noopener noreferrer"
+                    class="flex items-center gap-3 group w-fit shrink-0">
+                    <div class="text-white group-hover:text-amber-400 transition">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                            <path
+                                d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">LinkedIn</span>
+                        <span class="block text-sm font-bold tracking-wide text-white group-hover:text-amber-400 transition">Teca Borges</span>
                     </div>
                 </a>
 
